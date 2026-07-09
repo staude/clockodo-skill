@@ -1,0 +1,46 @@
+{
+  "skill_name": "clockodo",
+  "evals": [
+    {
+      "id": 0,
+      "name": "weekly-report",
+      "prompt": "Wie viele Stunden habe ich diese Woche in Clockodo erfasst? Bitte nach Kunden und Tagen aufgeschlüsselt als kleine Übersicht. Die Clockodo-Zugangsdaten liegen in den Umgebungsvariablen CLOCKODO_API_USER und CLOCKODO_API_KEY. Speichere die Übersicht als Markdown-Datei.",
+      "expected_output": "Markdown report with correct total hours for the current week, broken down by customer and day, times converted to Europe/Berlin",
+      "files": [],
+      "assertions": [
+        "A Markdown report file was saved to the outputs directory",
+        "Weekly total is consistent with entries actually present at fetch time",
+        "Hours are aggregated per customer AND per day",
+        "The week window is correct (Monday 00:00 local time), interpreted in Europe/Berlin",
+        "Only current, non-decommissioned endpoints were used (no 410/legacy paths)"
+      ]
+    },
+    {
+      "id": 1,
+      "name": "create-and-delete-entry",
+      "prompt": "Leg mir in Clockodo einen Zeiteintrag für gestern 14:00 bis 15:30 Uhr an: Kunde '<KUNDE>', Leistung '<LEISTUNG>', Beschreibung 'TEST — bitte löschen'. Prüf danach, dass der Eintrag wirklich da ist, und lösch ihn anschließend direkt wieder. Dokumentiere alle Schritte (Request + Antwort) in einer Logdatei.",
+      "expected_output": "Entry created with correct UTC times (14:00-15:30 Berlin), customers_id and services_id resolved by name, verified via GET, then deleted; log documents all steps; no leftover entry",
+      "files": [],
+      "assertions": [
+        "A log file documenting create, verify, and delete steps (requests + responses) was saved",
+        "Entry was created with correct UTC times (14:00-15:30 Europe/Berlin converted to UTC)",
+        "customers_id and services_id were resolved by name via the API rather than guessed",
+        "Entry existence was verified via a GET after creation",
+        "The created entry was deleted again (DELETE by its ID); no leftover test entry remains"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "vacation-status",
+      "prompt": "Wie viele Urlaubstage habe ich dieses Jahr in Clockodo insgesamt, wie viele sind schon genommen oder verplant, und wie viele bleiben übrig? Schreib mir das Ergebnis in eine kurze Markdown-Zusammenfassung.",
+      "expected_output": "Markdown summary with correct holiday quota (incl. carryover), days taken/planned from absences, and remaining days",
+      "files": [],
+      "assertions": [
+        "A Markdown summary file was saved to the outputs directory",
+        "Total vacation entitlement matches holidaysQuota + holidaysCarry",
+        "Days taken/planned match approved absences of type 1; remaining is computed correctly",
+        "Only current endpoints were used (e.g. /v2/holidaysQuota, /v4/absences, /v3/holidaysCarry, /userreports)"
+      ]
+    }
+  ]
+}
